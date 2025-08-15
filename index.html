@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>İlaç Hatırlatıcısı</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#6366f1" />
+  </head>
+  <body>
+    <div class="app-container">
+      <div class="header">
+        <h1>💊 İlaç Hatırlatıcısı</h1>
+        <p>Sağlığınızı takip edin, ilaçlarınızı zamanında alın</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="totalMedicines">0</div>
+          <div class="stat-label">Toplam İlaç</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="todayReminders">0</div>
+          <div class="stat-label">Günlük Hatırlatıcı</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="nextReminder">--:--</div>
+          <div class="stat-label">Sonraki Hatırlatıcı</div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card notification-card">
+          <div class="card-header">
+            <div class="card-icon">
+              <i class="fas fa-bell"></i>
+            </div>
+            <h3>Bildirimler</h3>
+          </div>
+
+          <div class="notification-status" id="notificationStatus">
+            <i class="fas fa-bell-slash"></i> Bildirimler kapalı
+          </div>
+
+          <button
+            class="btn btn-primary"
+            id="notificationBtn"
+            onclick="enableNotifications()"
+          >
+            <i class="fas fa-bell"></i>
+            Bildirimleri Aç
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <i class="fas fa-plus"></i>
+            </div>
+            <h3>İlaç Ekle</h3>
+          </div>
+
+          <form id="medicineForm">
+            <div class="form-group">
+              <label class="form-label" for="medicineName">İlaç Adı</label>
+              <input
+                type="text"
+                id="medicineName"
+                class="form-input"
+                placeholder="Örn: Aspirin 100mg"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dosage">Doz</label>
+              <input
+                type="text"
+                id="dosage"
+                class="form-input"
+                placeholder="Örn: 1 tablet"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="frequency">Günde Kaç Kez</label>
+              <select
+                id="frequency"
+                class="form-select"
+                onchange="updateTimeInputs()"
+                required
+              >
+                <option value="">Seçiniz</option>
+                <option value="1">1 kez</option>
+                <option value="2">2 kez</option>
+                <option value="3">3 kez</option>
+                <option value="4">4 kez</option>
+                <option value="5">5 kez</option>
+                <option value="6">6 kez</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Saatler</label>
+              <div id="timeInputs" class="time-grid"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-plus"></i>
+              İlaç Ekle
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card medicines-section">
+        <div class="card-header">
+          <div class="card-icon">
+            <i class="fas fa-pills"></i>
+          </div>
+          <h3>İlaçlarım</h3>
+        </div>
+
+        <div class="medicine-list" id="medicinesList">
+          <div class="empty-state">
+            <div class="empty-icon">
+              <i class="fas fa-prescription-bottle"></i>
+            </div>
+            <h3>Henüz ilaç eklenmemiş</h3>
+            <p>İlaçlarınızı ekleyerek hatırlatıcıları başlatın</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+
+    <script>
+      // Service Worker kaydı
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+          .register("service-worker.js")
+          .then(() => console.log("Service Worker kayıt edildi"))
+          .catch((err) => console.error("SW kayıt hatası:", err));
+      }
+
+      // Bildirimleri etkinleştirme
+      function enableNotifications() {
+        if (!("Notification" in window)) {
+          alert("Bu tarayıcı bildirimleri desteklemiyor.");
+          return;
+        }
+
+        Notification.requestPermission().then((permission) => {
+          if (permission === "granted") {
+            document.getElementById("notificationStatus").innerHTML =
+              '<i class="fas fa-bell"></i> Bildirimler açık';
+            navigator.serviceWorker.ready.then((registration) => {
+              registration.showNotification("💊 İlaç Hatırlatıcısı", {
+                body: "Bildirim izni verildi! İlaç saatinde haber vereceğiz.",
+                icon: "icon-192.png",
+              });
+            });
+          } else {
+            document.getElementById("notificationStatus").innerHTML =
+              '<i class="fas fa-bell-slash"></i> Bildirimler kapalı';
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
