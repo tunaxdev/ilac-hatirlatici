@@ -149,30 +149,6 @@
           .then(() => console.log("Service Worker kayıt edildi"))
           .catch((err) => console.error("SW kayıt hatası:", err));
       }
-
-      // Bildirimleri etkinleştirme
-      function enableNotifications() {
-        if (!("Notification" in window)) {
-          alert("Bu tarayıcı bildirimleri desteklemiyor.");
-          return;
-        }
-
-        Notification.requestPermission().then((permission) => {
-          if (permission === "granted") {
-            document.getElementById("notificationStatus").innerHTML =
-              '<i class="fas fa-bell"></i> Bildirimler açık';
-            navigator.serviceWorker.ready.then((registration) => {
-              registration.showNotification("💊 İlaç Hatırlatıcısı", {
-                body: "Bildirim izni verildi! İlaç saatinde haber vereceğiz.",
-                icon: "icon-192.png",
-              });
-            });
-          } else {
-            document.getElementById("notificationStatus").innerHTML =
-              '<i class="fas fa-bell-slash"></i> Bildirimler kapalı';
-          }
-        });
-      }
     </script>
   </body>
 </html>

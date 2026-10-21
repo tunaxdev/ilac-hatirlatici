@@ -121,6 +121,13 @@
         localStorage.setItem("medicines", JSON.stringify(medicines));
       }
 
+      // Kullanıcı girdisini HTML olarak yorumlanmaması için kaçışla
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
       // İlaçları listele
       function loadMedicines() {
         const container = document.getElementById("medicinesList");
@@ -144,10 +151,10 @@
                 <div class="medicine-item fade-in">
                     <div class="medicine-header">
                         <div class="medicine-info">
-                            <h4>${medicine.name}</h4>
-                            <div class="medicine-dosage">${
+                            <h4>${escapeHtml(medicine.name)}</h4>
+                            <div class="medicine-dosage">${escapeHtml(
                               medicine.dosage
-                            }</div>
+                            )}</div>
                         </div>
                         <button class="btn btn-danger" onclick="deleteMedicine(${
                           medicine.id
@@ -252,18 +259,22 @@
         });
       }
 
-      // Bildirim göster
+      // Bildirim göster (mümkünse service worker üzerinden; Android Chrome bunu gerektirir)
       function showNotification(title, body) {
-        if (notificationsEnabled && "Notification" in window) {
-          const notification = new Notification(title, {
-            body: body,
-            icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">💊</text></svg>',
-            badge:
-              'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">💊</text></svg>',
-            tag: "medicine-reminder",
-            requireInteraction: true,
-          });
-
+        if (!notificationsEnabled || !("Notification" in window)) return;
+        const options = {
+          body: body,
+          icon: "icon-192.png",
+          badge: "icon-192.png",
+          tag: "medicine-reminder",
+          requireInteraction: true,
+        };
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.ready
+            .then((registration) => registration.showNotification(title, options))
+            .catch(() => new Notification(title, options));
+        } else {
+          const notification = new Notification(title, options);
           // Bildirimi 10 saniye sonra kapat
           setTimeout(() => notification.close(), 10000);
         }

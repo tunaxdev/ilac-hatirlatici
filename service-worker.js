@@ -1,4 +1,4 @@
-const CACHE_NAME = "ilac-hatirlatcisi-v1";
+const CACHE_NAME = "ilac-hatirlaticisi-v2";
 const urlsToCache = [
   ".",
   "index.html",
